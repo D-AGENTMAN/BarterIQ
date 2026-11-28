@@ -1,0 +1,121 @@
+{
+  "template_sheet": "CY_Grey_Sheet",
+  "countries": ["DE", "AT", "CH", "SI", "HU", "IT", "US", "GB", "IE", "AU"],
+  "country_aliases": {
+    "SL": "SI",
+    "AUS": "AU",
+    "AUSTRALIA": "AU",
+    "GERMANY": "DE",
+    "UK": "GB",
+    "UNITED KINGDOM": "GB",
+    "USA": "US"
+  },
+  "article_fields": [
+    {
+      "field_name": "Item Description",
+      "source_doc": "one_pager",
+      "source_key": "Item Description",
+      "target_cell": "B1",
+      "required": true
+    },
+    {
+      "field_name": "Theme",
+      "source_doc": "design_brief",
+      "source_key": "Theme",
+      "target_cell": "E1",
+      "required": true
+    },
+    {
+      "field_name": "Brand",
+      "source_doc": "design_brief",
+      "source_key": "Brand",
+      "target_cell": "B31",
+      "required": true
+    },
+    {
+      "field_name": "Common Packaging",
+      "source_doc": "design_brief",
+      "source_key": "Packaging",
+      "target_cell": "E31",
+      "required": true
+    }
+  ],
+  "country_tables": {
+    "table_1": {
+      "start_row": 5,
+      "fields": [
+        {
+          "field_name": "Prev. Unit Cost",
+          "source_doc": "ly_grey_sheet",
+          "source_table_hint": "Table 1",
+          "source_columns": ["Unit Cost", "Average Unit Cost w/o fee"],
+          "target_col": "B",
+          "required": false
+        },
+        {
+          "field_name": "CY Indicative Price",
+          "source_doc": "one_pager",
+          "source_columns": ["Indicative Price", "Indicative/current cost price"],
+          "target_col": "C",
+          "required": true
+        }
+      ]
+    },
+    "table_2": {
+      "start_row": 18,
+      "fields": [
+        {
+          "field_name": "Prev. Retail Price",
+          "source_doc": "ly_grey_sheet",
+          "source_table_hint": "Table 2",
+          "source_columns": ["Retail Price", "Prev. Retail Price", "New Retail Price"],
+          "target_col": "B",
+          "required": false
+        },
+        {
+          "field_name": "New Retail Price",
+          "source_doc": "one_pager",
+          "source_columns": ["Retail Price", "National Plan Version Retail price (Locale Currency)"],
+          "target_col": "C",
+          "required": true
+        },
+        {
+          "field_name": "Prev. Year Quantity",
+          "source_doc": "ly_grey_sheet",
+          "source_table_hint": "Table 2",
+          "source_columns": ["Quantity", "New Quantity", "Previous Year Quantity"],
+          "target_col": "D",
+          "required": false
+        },
+        {
+          "field_name": "New Quantity",
+          "source_doc": "one_pager",
+          "source_columns": ["CY Quantity", "Order Quantity TOTAL per Country", "Total Order Quantity RETAIL per Country"],
+          "target_col": "E",
+          "required": true
+        },
+        {
+          "field_name": "OSD",
+          "source_doc": "one_pager",
+          "source_columns": ["On Sale Date", "National Plan Version National OSD", "National OSD"],
+          "target_col": "G",
+          "required": true
+        },
+        {
+          "field_name": "CRD",
+          "source_doc": "aclp",
+          "source_columns": ["Cargo Ready Date", "Cargo Ready Date (CRD)", "CRD"],
+          "target_col": "H",
+          "required": true
+        },
+        {
+          "field_name": "Packaging Type",
+          "source_doc": "design_brief",
+          "source_key": "Packaging",
+          "target_col": "I",
+          "required": true
+        }
+      ]
+    }
+  }
+}
