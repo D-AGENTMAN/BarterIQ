@@ -6,7 +6,7 @@ def test_five_document_slots_defined():
 
 
 def test_valid_excel_file_passes():
-    is_valid, message = validate_file("LY_Grey_Sheet.XLSX", 2048, (".xlsx", ".xls"))
+    is_valid, message = validate_file("PY_Cost_Sheet.XLSX", 2048, (".xlsx", ".xls"))
     assert is_valid is True
     assert "valid" in message.lower()
 

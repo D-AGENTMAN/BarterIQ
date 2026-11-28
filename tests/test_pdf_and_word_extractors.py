@@ -6,8 +6,8 @@ from src.extractors.word_extractor import extract_word
 SAMPLE_DIR = Path("sample_data")
 
 
-def test_extract_one_pager_pdf():
-    doc = extract_pdf(SAMPLE_DIR / "One_Pager.pdf")
+def test_extract_commercial_summary_pdf():
+    doc = extract_pdf(SAMPLE_DIR / "Commercial_Summary.pdf")
 
     assert doc.file_type == "pdf"
     assert len(doc.text_blocks) == 1
@@ -28,8 +28,8 @@ def test_extract_one_pager_pdf():
     assert rows_by_country["AU"]["Retail Price"] == "19.99"
 
 
-def test_extract_design_brief_word():
-    doc = extract_word(SAMPLE_DIR / "Design_Brief.docx")
+def test_extract_product_spec_word():
+    doc = extract_word(SAMPLE_DIR / "Product_Specification.docx")
 
     assert doc.file_type == "word"
     assert len(doc.text_blocks) >= 2

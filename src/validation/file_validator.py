@@ -11,36 +11,36 @@ class DocumentSlot:
 
 
 # Five required MVP documents.
-# Source formats for One Pager, ACLP, and Design Brief allow Excel/PDF/Word
+# Source formats for Commercial Summary, Cargo Schedule, and Product Specification allow Excel/PDF/Word
 # until real sample documents confirm their exact formats.
 DOCUMENT_SLOTS: tuple[DocumentSlot, ...] = (
     DocumentSlot(
-        key="ly_grey_sheet",
-        label="Last Year's Grey Sheet (LY)",
-        purpose="Historical procurement data used to populate LY fields",
+        key="py_cost_sheet",
+        label="Prior Year Cost Sheet (PY)",
+        purpose="Historical procurement data used to populate PY fields",
         allowed_extensions=(".xlsx", ".xls"),
     ),
     DocumentSlot(
-        key="one_pager",
-        label="One Pager",
+        key="commercial_summary",
+        label="Commercial Summary",
         purpose="Current-year quantity, On Sale Date (OSD), Retail & Indicative Price",
         allowed_extensions=(".xlsx", ".xls", ".pdf", ".docx"),
     ),
     DocumentSlot(
-        key="aclp",
-        label="ACLP",
+        key="cargo_schedule",
+        label="Cargo Schedule",
         purpose="Source for Cargo Ready Date (CRD)",
         allowed_extensions=(".xlsx", ".xls", ".pdf", ".docx"),
     ),
     DocumentSlot(
-        key="design_brief",
-        label="Design Brief",
+        key="product_spec",
+        label="Product Specification",
         purpose="Source for Brand, Packaging, and Theme",
         allowed_extensions=(".xlsx", ".xls", ".pdf", ".docx"),
     ),
     DocumentSlot(
-        key="cy_grey_sheet",
-        label="CY Grey Sheet Template",
+        key="cy_cost_sheet",
+        label="Current Year Cost Sheet Template (CY)",
         purpose="Destination Excel template to be populated",
         allowed_extensions=(".xlsx",),
     ),

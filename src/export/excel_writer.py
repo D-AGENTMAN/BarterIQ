@@ -18,12 +18,12 @@ def _coerce_excel_value(field_name: str, value: Any) -> Any:
     return value
 
 
-def populate_grey_sheet(
+def populate_cost_sheet(
     template_path: str | Path,
     output_path: str | Path,
     fields: list[MappedField],
 ) -> Path:
-    """Populate approved values into a copy of the CY Grey Sheet template.
+    """Populate approved values into a copy of the Current Year Cost Sheet template.
 
     Preserves original formatting, formulas, column widths, and VBA macros (.xlsm).
     """

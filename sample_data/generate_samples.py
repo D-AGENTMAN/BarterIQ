@@ -11,11 +11,11 @@ OUTPUT_DIR = Path(__file__).parent
 COUNTRIES = ["DE", "AT", "CH", "SI", "HU", "IT", "US", "GB", "IE", "AU"]
 
 
-def create_ly_grey_sheet() -> None:
-    """Synthetic LY Grey Sheet where only DE participated last year."""
+def create_py_cost_sheet() -> None:
+    """Synthetic Prior Year Cost Sheet where only DE participated last year."""
     wb = Workbook()
     ws = wb.active
-    ws.title = "LY_Grey_Sheet"
+    ws.title = "PY_Cost_Sheet"
 
     ws["A1"], ws["B1"] = "Item Description", "Synthetic Winter Fleece Throw"
     ws["D1"], ws["E1"] = "Theme", "Winter Home"
@@ -37,15 +37,15 @@ def create_ly_grey_sheet() -> None:
         else:
             ws.append([country, None, None, None, None, None])
 
-    wb.save(OUTPUT_DIR / "LY_Grey_Sheet.xlsx")
+    wb.save(OUTPUT_DIR / "PY_Cost_Sheet.xlsx")
 
 
-def create_one_pager_pdf() -> None:
-    """Synthetic One Pager PDF with CY figures for participating countries (DE, AU)."""
+def create_commercial_summary_pdf() -> None:
+    """Synthetic Commercial Summary PDF with CY figures for participating countries (DE, AU)."""
     pdf = FPDF()
     pdf.add_page()
     pdf.set_font("Helvetica", "B", 14)
-    pdf.cell(0, 10, "BarterIQ Synthetic One Pager (Dummy Data)", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 10, "BarterIQ Synthetic Commercial Summary (Dummy Data)", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", size=10)
     pdf.cell(0, 8, "Item Description: Synthetic Winter Fleece Throw", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
@@ -62,26 +62,26 @@ def create_one_pager_pdf() -> None:
             for cell_value in row_data:
                 row.cell(cell_value)
 
-    pdf.output(str(OUTPUT_DIR / "One_Pager.pdf"))
+    pdf.output(str(OUTPUT_DIR / "Commercial_Summary.pdf"))
 
 
-def create_aclp_excel() -> None:
-    """Synthetic ACLP Excel with CRD per country (AU intentionally left blank)."""
+def create_cargo_schedule_excel() -> None:
+    """Synthetic Cargo Schedule Excel with CRD per country (AU intentionally left blank)."""
     wb = Workbook()
     ws = wb.active
-    ws.title = "ACLP_Schedule"
+    ws.title = "Cargo_Schedule"
 
     ws.append(["Country", "Item Description", "Cargo Ready Date"])
     ws.append(["DE", "Synthetic Winter Fleece Throw", "2026-08-05"])
     ws.append(["AU", "Synthetic Winter Fleece Throw", None])  # Intentionally missing CRD
 
-    wb.save(OUTPUT_DIR / "ACLP.xlsx")
+    wb.save(OUTPUT_DIR / "Cargo_Schedule.xlsx")
 
 
-def create_design_brief_docx() -> None:
-    """Synthetic Design Brief Word doc with common Brand, Packaging, and Theme."""
+def create_product_spec_docx() -> None:
+    """Synthetic Product Specification Word doc with common Brand, Packaging, and Theme."""
     doc = Document()
-    doc.add_heading("BarterIQ Synthetic Design Brief (Dummy Data)", level=1)
+    doc.add_heading("BarterIQ Synthetic Product Specification (Dummy Data)", level=1)
     doc.add_paragraph("Article: Synthetic Winter Fleece Throw")
 
     table = doc.add_table(rows=1, cols=2)
@@ -99,14 +99,14 @@ def create_design_brief_docx() -> None:
         row_cells[1].text = value
 
     doc.add_paragraph("Note: Brand, Packaging, and Theme apply across all participating countries.")
-    doc.save(OUTPUT_DIR / "Design_Brief.docx")
+    doc.save(OUTPUT_DIR / "Product_Specification.docx")
 
 
-def create_cy_grey_sheet_template() -> None:
-    """Synthetic blank CY Grey Sheet template with 10 country rows and live formulas."""
+def create_cy_cost_sheet_template() -> None:
+    """Synthetic blank Current Year Cost Sheet template with 10 country rows and live formulas."""
     wb = Workbook()
     ws = wb.active
-    ws.title = "CY_Grey_Sheet"
+    ws.title = "CY_Cost_Sheet"
 
     header_fill = PatternFill(start_color="1F4E78", end_color="1F4E78", fill_type="solid")
     header_font = Font(color="FFFFFF", bold=True)
@@ -174,13 +174,13 @@ def create_cy_grey_sheet_template() -> None:
     for col_letter in ["A", "B", "C", "D", "E", "F", "G", "H", "I"]:
         ws.column_dimensions[col_letter].width = 20
 
-    wb.save(OUTPUT_DIR / "CY_Grey_Sheet_Template.xlsx")
+    wb.save(OUTPUT_DIR / "CY_Cost_Sheet_Template.xlsx")
 
 
 if __name__ == "__main__":
-    create_ly_grey_sheet()
-    create_one_pager_pdf()
-    create_aclp_excel()
-    create_design_brief_docx()
-    create_cy_grey_sheet_template()
+    create_py_cost_sheet()
+    create_commercial_summary_pdf()
+    create_cargo_schedule_excel()
+    create_product_spec_docx()
+    create_cy_cost_sheet_template()
     print(f"Generated 5 synthetic sample files in {OUTPUT_DIR}")

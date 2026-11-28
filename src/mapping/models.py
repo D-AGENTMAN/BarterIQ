@@ -12,7 +12,7 @@ class MappedField(BaseModel):
     target_sheet: str
     target_cell: str  # e.g., "B1", "E18", "H27"
     extracted_value: Any = None
-    source_doc_key: str  # e.g., "one_pager", "aclp", "design_brief", "ly_grey_sheet"
+    source_doc_key: str  # e.g., "commercial_summary", "cargo_schedule", "product_spec", "py_cost_sheet"
     source_file: str | None = None
     source_location: str | None = None  # e.g., "Page 1, Table 1, Row 1"
     required: bool = True

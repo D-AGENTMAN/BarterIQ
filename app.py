@@ -54,7 +54,7 @@ for slot in DOCUMENT_SLOTS:
 st.table(validation_results)
 all_ready = len(uploaded_docs) == len(DOCUMENT_SLOTS)
 
-SOURCE_KEYS = ("ly_grey_sheet", "one_pager", "aclp", "design_brief")
+SOURCE_KEYS = ("py_cost_sheet", "commercial_summary", "cargo_schedule", "product_spec")
 if st.button("Extract, Map & Validate Documents", disabled=not all_ready, type="primary"):
     extracted_results = {}
     with tempfile.TemporaryDirectory() as tmp_dir:
@@ -80,4 +80,4 @@ if "mapping_result" in st.session_state and all_ready:
         f"Participating countries detected: **{', '.join(mapping.participating_countries) or 'None'}** "
         f"({len(mapping.fields)} destination cells mapped)."
     )
-    render_review_and_export(mapping, report, uploaded_docs["cy_grey_sheet"])
+    render_review_and_export(mapping, report, uploaded_docs["cy_cost_sheet"])

@@ -9,10 +9,10 @@ SAMPLE_DIR = Path("sample_data")
 
 def test_validation_flags_missing_au_crd_and_optional_ly_fields():
     extracted = {
-        "ly_grey_sheet": extract_document(SAMPLE_DIR / "LY_Grey_Sheet.xlsx"),
-        "one_pager": extract_document(SAMPLE_DIR / "One_Pager.pdf"),
-        "aclp": extract_document(SAMPLE_DIR / "ACLP.xlsx"),
-        "design_brief": extract_document(SAMPLE_DIR / "Design_Brief.docx"),
+        "py_cost_sheet": extract_document(SAMPLE_DIR / "PY_Cost_Sheet.xlsx"),
+        "commercial_summary": extract_document(SAMPLE_DIR / "Commercial_Summary.pdf"),
+        "cargo_schedule": extract_document(SAMPLE_DIR / "Cargo_Schedule.xlsx"),
+        "product_spec": extract_document(SAMPLE_DIR / "Product_Specification.docx"),
     }
     mapping = map_documents(extracted)
     report = validate_mapping(mapping)
@@ -26,16 +26,16 @@ def test_validation_flags_missing_au_crd_and_optional_ly_fields():
     assert errors[0].country == "AU"
     assert errors[0].target_cell == "H27"
 
-    # 3 optional info notices for AU's missing LY history
+    # 3 optional info notices for AU's missing PY history
     assert len(infos) == 3
 
 
 def test_validation_catches_crd_after_osd():
     extracted = {
-        "ly_grey_sheet": extract_document(SAMPLE_DIR / "LY_Grey_Sheet.xlsx"),
-        "one_pager": extract_document(SAMPLE_DIR / "One_Pager.pdf"),
-        "aclp": extract_document(SAMPLE_DIR / "ACLP.xlsx"),
-        "design_brief": extract_document(SAMPLE_DIR / "Design_Brief.docx"),
+        "py_cost_sheet": extract_document(SAMPLE_DIR / "PY_Cost_Sheet.xlsx"),
+        "commercial_summary": extract_document(SAMPLE_DIR / "Commercial_Summary.pdf"),
+        "cargo_schedule": extract_document(SAMPLE_DIR / "Cargo_Schedule.xlsx"),
+        "product_spec": extract_document(SAMPLE_DIR / "Product_Specification.docx"),
     }
     mapping = map_documents(extracted)
     # Deliberately set DE's CRD after its OSD (2026-10-04)

@@ -7,11 +7,11 @@ from src.mapping.normalizer import find_country_value, find_key_value, normalize
 
 
 def detect_participating_countries(
-    one_pager: ExtractedDocument, valid_countries: list[str], aliases: dict[str, str]
+    commercial_summary: ExtractedDocument, valid_countries: list[str], aliases: dict[str, str]
 ) -> tuple[list[str], list[str]]:
     found: set[str] = set()
     unmatched: list[str] = []
-    for table in one_pager.tables:
+    for table in commercial_summary.tables:
         c_col = next((h for h in table.headers if h.strip().lower() in {"country", "country specific version"}), None)
         if not c_col:
             continue
@@ -45,11 +45,11 @@ def _build_field(field_cfg, doc, value, location, target_sheet, target_cell, sco
 
 def map_documents(
     extracted_docs: dict[str, ExtractedDocument],
-    config_path: str | Path = "config/grey_sheet_mapping.json",
+    config_path: str | Path = "config/cost_sheet_mapping.json",
 ) -> MappingResult:
     cfg = json.loads(Path(config_path).read_text())
     sheet, countries, aliases = cfg["template_sheet"], cfg["countries"], cfg.get("country_aliases", {})
-    participating, unmatched = detect_participating_countries(extracted_docs["one_pager"], countries, aliases)
+    participating, unmatched = detect_participating_countries(extracted_docs["commercial_summary"], countries, aliases)
     fields: list[MappedField] = []
 
     for f_cfg in cfg["article_fields"]:

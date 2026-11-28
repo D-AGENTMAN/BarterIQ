@@ -2,19 +2,19 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-from src.export.excel_writer import populate_grey_sheet
+from src.export.excel_writer import populate_cost_sheet
 from src.extractors.dispatcher import extract_document
 from src.mapping.mapper import map_documents
 
 SAMPLE_DIR = Path("sample_data")
 
 
-def test_populate_grey_sheet_preserves_formulas_and_untouched_rows(tmp_path: Path):
+def test_populate_cost_sheet_preserves_formulas_and_untouched_rows(tmp_path: Path):
     extracted = {
-        "ly_grey_sheet": extract_document(SAMPLE_DIR / "LY_Grey_Sheet.xlsx"),
-        "one_pager": extract_document(SAMPLE_DIR / "One_Pager.pdf"),
-        "aclp": extract_document(SAMPLE_DIR / "ACLP.xlsx"),
-        "design_brief": extract_document(SAMPLE_DIR / "Design_Brief.docx"),
+        "py_cost_sheet": extract_document(SAMPLE_DIR / "PY_Cost_Sheet.xlsx"),
+        "commercial_summary": extract_document(SAMPLE_DIR / "Commercial_Summary.pdf"),
+        "cargo_schedule": extract_document(SAMPLE_DIR / "Cargo_Schedule.xlsx"),
+        "product_spec": extract_document(SAMPLE_DIR / "Product_Specification.docx"),
     }
     mapping = map_documents(extracted)
 
@@ -26,15 +26,15 @@ def test_populate_grey_sheet_preserves_formulas_and_untouched_rows(tmp_path: Pat
         if f.approved_value is not None:
             f.approved = True
 
-    output_file = tmp_path / "Completed_CY_Grey_Sheet.xlsx"
-    populate_grey_sheet(
-        template_path=SAMPLE_DIR / "CY_Grey_Sheet_Template.xlsx",
+    output_file = tmp_path / "Completed_CY_Cost_Sheet.xlsx"
+    populate_cost_sheet(
+        template_path=SAMPLE_DIR / "CY_Cost_Sheet_Template.xlsx",
         output_path=output_file,
         fields=mapping.fields,
     )
 
     wb = load_workbook(output_file, data_only=False)
-    ws = wb["CY_Grey_Sheet"]
+    ws = wb["CY_Cost_Sheet"]
 
     # Approved values written with proper numeric types
     assert ws["B1"].value == "Synthetic Winter Fleece Throw"

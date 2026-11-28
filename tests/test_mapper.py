@@ -17,10 +17,10 @@ def test_normalize_country_handles_prefixes_colons_and_aliases():
 
 def test_map_documents_end_to_end_on_synthetic_samples():
     extracted = {
-        "ly_grey_sheet": extract_document(SAMPLE_DIR / "LY_Grey_Sheet.xlsx"),
-        "one_pager": extract_document(SAMPLE_DIR / "One_Pager.pdf"),
-        "aclp": extract_document(SAMPLE_DIR / "ACLP.xlsx"),
-        "design_brief": extract_document(SAMPLE_DIR / "Design_Brief.docx"),
+        "py_cost_sheet": extract_document(SAMPLE_DIR / "PY_Cost_Sheet.xlsx"),
+        "commercial_summary": extract_document(SAMPLE_DIR / "Commercial_Summary.pdf"),
+        "cargo_schedule": extract_document(SAMPLE_DIR / "Cargo_Schedule.xlsx"),
+        "product_spec": extract_document(SAMPLE_DIR / "Product_Specification.docx"),
     }
 
     result = map_documents(extracted)
@@ -43,7 +43,7 @@ def test_map_documents_end_to_end_on_synthetic_samples():
     assert by_cell["I18"].extracted_value == "Recycled Belly Band / Sleeve"
 
     # AU (index 9 -> Table 1 row 14, Table 2 row 27)
-    assert by_cell["B14"].status == "optional_missing"  # New country, no LY history
+    assert by_cell["B14"].status == "optional_missing"  # New country, no PY history
     assert by_cell["E27"].extracted_value == "8000"
-    assert by_cell["H27"].status == "missing"  # Intentionally missing CRD in ACLP
+    assert by_cell["H27"].status == "missing"  # Intentionally missing CRD in Cargo Schedule
     assert by_cell["H27"].extracted_value is None

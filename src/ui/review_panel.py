@@ -3,7 +3,7 @@ import tempfile
 
 import streamlit as st
 
-from src.export.excel_writer import populate_grey_sheet
+from src.export.excel_writer import populate_cost_sheet
 from src.mapping.models import MappedField, MappingResult
 from src.validation.rules import ValidationReport
 
@@ -34,7 +34,7 @@ def render_review_and_export(
     st.header("Step 3: Human Review & Approval")
     st.write(
         "Review every extracted value below. Edit **Approved Value** to fix missing or "
-        "incorrect values, check **Approve**, then generate your completed CY Grey Sheet."
+        "incorrect values, check **Approve**, then generate your completed Current Year Cost Sheet."
     )
     render_validation_summary(report)
 
@@ -64,8 +64,8 @@ def render_review_and_export(
         key="human_review_editor",
     )
 
-    st.header("Step 4: Generate & Download Completed CY Grey Sheet")
-    if st.button("Generate Completed CY Grey Sheet", type="primary"):
+    st.header("Step 4: Generate & Download Completed Current Year Cost Sheet")
+    if st.button("Generate Completed Current Year Cost Sheet", type="primary"):
         updated_fields: list[MappedField] = []
         for field, edited in zip(mapping.fields, edited_rows):
             raw_val = str(edited["Approved Value"]).strip()
@@ -87,7 +87,7 @@ def render_review_and_export(
             tpl_path.write_bytes(template_file.getvalue())
             out_name = f"Completed_{template_file.name}"
             out_path = tmp_path / out_name
-            populate_grey_sheet(tpl_path, out_path, updated_fields)
+            populate_cost_sheet(tpl_path, out_path, updated_fields)
             st.session_state["completed_excel_bytes"] = out_path.read_bytes()
             st.session_state["completed_excel_name"] = out_name
 

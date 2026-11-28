@@ -5,8 +5,8 @@ from src.extractors.excel_extractor import extract_excel
 SAMPLE_DIR = Path("sample_data")
 
 
-def test_extract_aclp_excel():
-    doc = extract_excel(SAMPLE_DIR / "ACLP.xlsx")
+def test_extract_cargo_schedule_excel():
+    doc = extract_excel(SAMPLE_DIR / "Cargo_Schedule.xlsx")
 
     assert doc.file_type == "excel"
     assert len(doc.tables) == 1
@@ -22,8 +22,8 @@ def test_extract_aclp_excel():
     assert au_row.values["Cargo Ready Date"] is None  # Intentionally missing CRD
 
 
-def test_extract_ly_grey_sheet_multi_table():
-    doc = extract_excel(SAMPLE_DIR / "LY_Grey_Sheet.xlsx")
+def test_extract_py_cost_sheet_multi_table():
+    doc = extract_excel(SAMPLE_DIR / "PY_Cost_Sheet.xlsx")
 
     assert doc.file_type == "excel"
     assert len(doc.text_blocks) == 1
