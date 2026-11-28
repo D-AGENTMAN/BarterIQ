@@ -1,2 +1,7 @@
 streamlit
 pytest
+openpyxl
+pdfplumber
+python-docx
+pydantic
+fpdf2
