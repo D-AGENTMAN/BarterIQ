@@ -71,8 +71,7 @@ def render_hero_banner(status_label: str) -> None:
                 <span class="biq-badge">{status_label}</span>
             </div>
             <p>
-                Procurement document automation — extract, cross-validate, review,
-                and populate Current Year Cost Sheets with full audit traceability.
+                Structured procurement automation, human verified.
             </p>
         </div>
         """,
