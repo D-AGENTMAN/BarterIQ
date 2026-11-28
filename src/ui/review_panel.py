@@ -1,3 +1,5 @@
+import csv
+import io
 from pathlib import Path
 import tempfile
 
@@ -8,101 +10,82 @@ from src.mapping.models import MappedField, MappingResult
 from src.validation.rules import ValidationReport
 
 
-def render_validation_summary(report: ValidationReport) -> None:
-    st.subheader("Validation Summary")
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Errors (Action Required)", report.error_count)
-    col2.metric("Warnings", report.warning_count)
-    info_count = sum(1 for i in report.issues if i.severity == "info")
-    col3.metric("Info Notices", info_count)
+def _build_audit_csv(fields: list[MappedField]) -> bytes:
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow([
+        "Country", "Destination Field", "Target Cell", "Extracted Value",
+        "Approved Value", "Source Document", "Source Location",
+        "Validation Status", "Manually Corrected", "Approved", "Notes",
+    ])
+    for f in fields:
+        writer.writerow([
+            f.country or "Article", f.field_name, f.target_cell,
+            "" if f.extracted_value is None else f.extracted_value,
+            "" if f.approved_value is None else f.approved_value,
+            f.source_file or "", f.source_location or "",
+            f.status, "Yes" if f.manually_corrected else "No",
+            "Yes" if f.approved else "No", f.notes,
+        ])
+    return buf.getvalue().encode("utf-8")
 
-    for issue in report.issues:
-        prefix = f"[{issue.country or 'Article'} | {issue.target_cell or '-'}] "
-        if issue.severity == "error":
-            st.error(f"{prefix}{issue.message}")
-        elif issue.severity == "warning":
-            st.warning(f"{prefix}{issue.message}")
-        else:
-            st.info(f"{prefix}{issue.message}")
+
+def render_kpi_bar(mapping: MappingResult, report: ValidationReport) -> None:
+    mapped_ok = sum(1 for f in mapping.fields if f.status == "mapped")
+    est_mins = max(1, round(mapped_ok * 0.25))
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Participating Countries", f"{len(mapping.participating_countries)} / 10")
+    c2.metric("Fields Auto-Mapped", f"{mapped_ok} / {len(mapping.fields)}")
+    c3.metric("Issues Flagged", report.error_count + report.warning_count)
+    c4.metric("Est. Time Saved", f"~{est_mins} min / article")
 
 
-def render_review_and_export(
-    mapping: MappingResult,
-    report: ValidationReport,
-    template_file: object,
-) -> None:
-    st.header("Step 3: Human Review & Approval")
-    st.write(
-        "Review every extracted value below. Edit **Approved Value** to fix missing or "
-        "incorrect values, check **Approve**, then generate your completed Current Year Cost Sheet."
-    )
-    render_validation_summary(report)
+def render_review_tab(mapping: MappingResult, report: ValidationReport) -> list[MappedField]:
+    render_kpi_bar(mapping, report)
+    st.caption(f"Active countries: **{', '.join(mapping.participating_countries)}** (US and AU untouched)")
+
+    with st.expander(
+        f"Validation Alerts ({report.error_count} error(s), {report.warning_count} warning(s))",
+        expanded=report.error_count > 0,
+    ):
+        for issue in report.issues:
+            prefix = f"[{issue.country or 'Article'} | {issue.target_cell or '-'}] "
+            if issue.severity == "error":
+                st.error(f"{prefix}{issue.message}")
+            elif issue.severity == "warning":
+                st.warning(f"{prefix}{issue.message}")
+            else:
+                st.info(f"{prefix}{issue.message}")
 
     rows = []
     for f in mapping.fields:
-        source_info = f.source_file or ""
-        if f.source_location:
-            source_info = f"{source_info} ({f.source_location})"
-        rows.append(
-            {
-                "Country": f.country or "Article",
-                "Destination Field": f.field_name,
-                "Cell": f.target_cell,
-                "Extracted Value": "" if f.extracted_value is None else str(f.extracted_value),
-                "Source": source_info,
-                "Status": f.status,
-                "Approved Value": "" if f.approved_value is None else str(f.approved_value),
-                "Approve": f.status == "mapped",
-            }
-        )
+        src = f"{f.source_file} ({f.source_location})" if f.source_location else (f.source_file or "")
+        rows.append({
+            "Country": f.country or "Article",
+            "Destination Field": f.field_name,
+            "Cell": f.target_cell,
+            "Extracted Value
+cat << 'EOF' > tests/test_excel_extractor.py
+from pathlib import Path
+from src.extractors.excel_extractor import extract_excel
 
-    edited_rows = st.data_editor(
-        rows,
-        use_container_width=True,
-        hide_index=True,
-        disabled=["Country", "Destination Field", "Cell", "Extracted Value", "Source", "Status"],
-        key="human_review_editor",
-    )
+SAMPLE_DIR = Path("sample_data")
 
-    st.header("Step 4: Generate & Download Completed Current Year Cost Sheet")
-    if st.button("Generate Completed Current Year Cost Sheet", type="primary"):
-        updated_fields: list[MappedField] = []
-        for field, edited in zip(mapping.fields, edited_rows):
-            raw_val = str(edited["Approved Value"]).strip()
-            new_val = raw_val if raw_val != "" else None
-            orig_str = "" if field.extracted_value is None else str(field.extracted_value).strip()
-            updated_fields.append(
-                field.model_copy(
-                    update={
-                        "approved_value": new_val,
-                        "approved": bool(edited["Approve"]) and new_val is not None,
-                        "manually_corrected": raw_val != orig_str,
-                    }
-                )
-            )
 
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            tmp_path = Path(tmp_dir)
-            tpl_path = tmp_path / template_file.name
-            tpl_path.write_bytes(template_file.getvalue())
-            out_name = f"Completed_{template_file.name}"
-            out_path = tmp_path / out_name
-            populate_cost_sheet(tpl_path, out_path, updated_fields)
-            st.session_state["completed_excel_bytes"] = out_path.read_bytes()
-            st.session_state["completed_excel_name"] = out_name
+def test_extract_cargo_schedule_excel():
+    doc = extract_excel(SAMPLE_DIR / "Cargo_Schedule.xlsx")
+    assert doc.file_type == "excel"
+    assert len(doc.tables) == 1
+    by_country = {r.values["Country"]: r.values for r in doc.tables[0].rows}
+    assert len(by_country) == 8
+    assert by_country["DE"]["Cargo Ready Date"] == "2026-08-05"
+    assert by_country["IE"]["Cargo Ready Date"] is None
 
-        approved_count = sum(1 for f in updated_fields if f.approved)
-        corrected_count = sum(1 for f in updated_fields if f.manually_corrected)
-        st.success(
-            f"Generated **{out_name}** with {approved_count} approved field(s) "
-            f"({corrected_count} manually corrected). Formulas and non-participating rows preserved."
-        )
 
-    if "completed_excel_bytes" in st.session_state:
-        st.download_button(
-            label=f"Download {st.session_state['completed_excel_name']}",
-            data=st.session_state["completed_excel_bytes"],
-            file_name=st.session_state["completed_excel_name"],
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            type="primary",
-        )
+def test_extract_py_cost_sheet_multi_table():
+    doc = extract_excel(SAMPLE_DIR / "PY_Cost_Sheet.xlsx")
+    assert doc.file_type == "excel"
+    assert len(doc.tables) == 2
+    t2_by_country = {r.values["Country"]: r.values for r in doc.tables[1].rows}
+    assert t2_by_country["DE"]["Quantity"] == 12000
+    assert t2_by_country["AU"]["Quantity"] is None
