@@ -6,95 +6,87 @@ import streamlit as st
 from src.extractors.dispatcher import extract_document
 from src.mapping.mapper import map_documents
 from src.ui.demo_loader import load_demo_files
-from src.ui.review_panel import render_review_and_export
+from src.ui.review_panel import render_export_tab, render_review_tab
+from src.validation.cross_checks import apply_cross_document_checks
 from src.validation.file_validator import DOCUMENT_SLOTS, validate_file
 from src.validation.rules import validate_mapping
 
-st.set_page_config(
-    page_title="BarterIQ — Procurement Document Automation",
-    page_icon="📊",
-    layout="wide",
-)
+st.set_page_config(page_title="BarterIQ — Procurement Automation", page_icon="📊", layout="wide")
 
 with st.sidebar:
-    st.header("Quick Demo Mode")
+    st.title("BarterIQ")
+    st.caption("Local-first procurement document automation")
     use_demo = st.toggle(
-        "Load Built-In Synthetic Demo Files",
-        value=False,
-        help="Auto-loads 5 fictional sample documents so you can test BarterIQ immediately.",
+        "Load Built-In 8-Country Demo",
+        value=True,
+        help="Auto-loads 5 fictional documents (DE, AT, CH, SI, HU, IT, GB, IE) with built-in edge cases.",
     )
-    st.caption(
-        "Demo mode uses 100% synthetic data. Never upload confidential company files "
-        "to a public cloud demo."
+    st.info(
+        "Demo uses 100% synthetic data: 8 participating countries, 1 missing CRD (IE), "
+        "and 1 cross-document OSD conflict (AT)."
     )
 
-st.title("BarterIQ")
-st.caption("Local-first procurement document automation (MVP)")
+st.title("BarterIQ — Procurement Document Automation")
+st.caption("Extract, cross-validate, review, and populate Current Year Cost Sheets with full audit traceability.")
 
 demo_files = load_demo_files() if use_demo else {}
+tab1, tab2, tab3 = st.tabs([
+    "1. Upload Documents",
+    "2. Validation & Human Review",
+    "3. Export & Audit Trail",
+])
 
-st.header("Step 1: Upload Procurement Documents")
 uploaded_docs: dict[str, object] = {}
-validation_results: list[dict[str, str]] = []
-
-for slot in DOCUMENT_SLOTS:
-    with st.container(border=True):
-        st.subheader(slot.label)
-        st.caption(slot.purpose)
-        if use_demo:
-            uploaded_file = demo_files[slot.key]
-            st.info(f"Demo file loaded: **{uploaded_file.name}**")
-        else:
-            allowed_types = [ext.lstrip(".") for ext in slot.allowed_extensions]
-            uploaded_file = st.file_uploader(
-                label=f"Upload {slot.label}",
-                type=allowed_types,
-                key=slot.key,
-                label_visibility="collapsed",
-            )
-
-        if uploaded_file is None:
-            status, detail = "Missing", f"Expected: {', '.join(slot.allowed_extensions)}"
-        else:
-            is_valid, message = validate_file(
-                uploaded_file.name, uploaded_file.size, slot.allowed_extensions
-            )
-            if is_valid:
-                status = "Ready"
-                detail = f"{uploaded_file.name} ({uploaded_file.size:,} bytes)"
-                uploaded_docs[slot.key] = uploaded_file
-                if not use_demo:
-                    st.success(f"Uploaded: **{uploaded_file.name}**")
+with tab1:
+    cols = st.columns(2)
+    for idx, slot in enumerate(DOCUMENT_SLOTS):
+        with cols[idx % 2], st.container(border=True):
+            st.subheader(slot.label)
+            st.caption(slot.purpose)
+            if use_demo:
+                f_obj = demo_files[slot.key]
+                st.success(f"Demo loaded: **{f_obj.name}** ({f_obj.size:,} bytes)")
             else:
-                status, detail = "Invalid", f"{uploaded_file.name} — {message}"
-                st.error(detail)
+                f_obj = st.file_uploader(
+                    f"Upload {slot.label}",
+                    type=[e.lstrip(".") for e in slot.allowed_extensions],
+                    key=slot.key, label_visibility="collapsed",
+                )
+            if f_obj is not None:
+                ok, msg = validate_file(f_obj.name, f_obj.size, slot.allowed_extensions)
+                if ok:
+                    uploaded_docs[slot.key] = f_obj
+                else:
+                    st.error(msg)
 
-        validation_results.append({"Document": slot.label, "Status": status, "Details": detail})
+    all_ready = len(uploaded_docs) == len(DOCUMENT_SLOTS)
+    source_keys = ("py_cost_sheet", "commercial_summary", "cargo_schedule", "product_spec")
+    if st.button("Extract, Map & Cross-Validate All Documents", disabled=not all_ready, type="primary"):
+        extracted = {}
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            for key in source_keys:
+                f_obj = uploaded_docs[key]
+                p = tmp_path / f_obj.name
+                p.write_bytes(f_obj.getvalue())
+                extracted[key] = extract_document(p)
+        mapping = map_documents(extracted)
+        apply_cross_document_checks(mapping, extracted)
+        st.session_state["mapping_result"] = mapping
+        st.session_state["validation_report"] = validate_mapping(mapping)
+        st.session_state.pop("completed_excel_bytes", None)
+        st.success("Extraction & validation complete! Open **Tab 2: Validation & Human Review**.")
 
-st.table(validation_results)
-all_ready = len(uploaded_docs) == len(DOCUMENT_SLOTS)
+with tab2:
+    if "mapping_result" not in st.session_state:
+        st.info("Upload documents and click **Extract, Map & Cross-Validate** in Tab 1 first.")
+    else:
+        st.session_state["reviewed_fields"] = render_review_tab(
+            st.session_state["mapping_result"], st.session_state["validation_report"]
+        )
 
-SOURCE_KEYS = ("py_cost_sheet", "commercial_summary", "cargo_schedule", "product_spec")
-if st.button("Extract, Map & Validate Documents", disabled=not all_ready, type="primary"):
-    extracted_results = {}
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        tmp_path = Path(tmp_dir)
-        for key in SOURCE_KEYS:
-            file_obj = uploaded_docs[key]
-            temp_file = tmp_path / file_obj.name
-            temp_file.write_bytes(file_obj.getvalue())
-            extracted_results[key] = extract_document(temp_file)
-
-    st.session_state["mapping_result"] = map_documents(extracted_results)
-    st.session_state["validation_report"] = validate_mapping(st.session_state["mapping_result"])
-    st.session_state.pop("completed_excel_bytes", None)
-
-if "mapping_result" in st.session_state and all_ready:
-    mapping = st.session_state["mapping_result"]
-    report = st.session_state["validation_report"]
-    st.header("Step 2: Extraction & Mapping Overview")
-    st.info(
-        f"Participating countries detected: **{', '.join(mapping.participating_countries) or 'None'}** "
-        f"({len(mapping.fields)} destination cells mapped)."
-    )
-    render_review_and_export(mapping, report, uploaded_docs["cy_cost_sheet"])
+with tab3:
+    if "reviewed_fields" not in st.session_state or not all_ready:
+        st.info("Complete extraction and review in Tabs 1 and 2 first.")
+    else:
+        render_export_tab(st.session_state["reviewed_fields"], uploaded_docs["cy_cost_sheet"])
