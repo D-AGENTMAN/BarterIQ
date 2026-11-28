@@ -7,11 +7,13 @@ from src.extractors.dispatcher import extract_document
 from src.mapping.mapper import map_documents
 from src.ui.demo_loader import load_demo_files
 from src.ui.review_panel import render_export_tab, render_review_tab
+from src.ui.styles import inject_custom_css, render_hero_banner
 from src.validation.cross_checks import apply_cross_document_checks
 from src.validation.file_validator import DOCUMENT_SLOTS, validate_file
 from src.validation.rules import validate_mapping
 
 st.set_page_config(page_title="BarterIQ — Procurement Automation", page_icon="📊", layout="wide")
+inject_custom_css()
 
 with st.sidebar:
     st.title("BarterIQ")
@@ -26,8 +28,14 @@ with st.sidebar:
         "and 1 cross-document OSD conflict (AT)."
     )
 
-st.title("BarterIQ — Procurement Document Automation")
-st.caption("Extract, cross-validate, review, and populate Current Year Cost Sheets with full audit traceability.")
+if "completed_excel_bytes" in st.session_state:
+    stage_label = "Export Ready"
+elif "mapping_result" in st.session_state:
+    stage_label = "Human Review Active"
+else:
+    stage_label = "Step 1: Document Intake"
+
+render_hero_banner(stage_label)
 
 demo_files = load_demo_files() if use_demo else {}
 tab1, tab2, tab3 = st.tabs([
