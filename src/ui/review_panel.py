@@ -64,28 +64,73 @@ def render_review_tab(mapping: MappingResult, report: ValidationReport) -> list[
             "Country": f.country or "Article",
             "Destination Field": f.field_name,
             "Cell": f.target_cell,
-            "Extracted Value
-cat << 'EOF' > tests/test_excel_extractor.py
-from pathlib import Path
-from src.extractors.excel_extractor import extract_excel
+            "Extracted Value": "" if f.extracted_value is None else str(f.extracted_value),
+            "Source": src,
+            "Status": f.status,
+            "Approved Value": "" if f.approved_value is None else str(f.approved_value),
+            "Approve": f.status == "mapped",
+        })
 
-SAMPLE_DIR = Path("sample_data")
+    edited = st.data_editor(
+        rows, use_container_width=True, hide_index=True,
+        disabled=["Country", "Destination Field", "Cell", "Extracted Value", "Source", "Status"],
+        key="human_review_editor",
+    )
+
+    updated: list[MappedField] = []
+    for field, row in zip(mapping.fields, edited):
+        raw = str(row["Approved Value"]).strip()
+        new_val = raw if raw != "" else None
+        orig = "" if field.extracted_value is None else str(field.extracted_value).strip()
+        updated.append(field.model_copy(update={
+            "approved_value": new_val,
+            "approved": bool(row["Approve"]) and new_val is not None,
+            "manually_corrected": raw != orig,
+        }))
+    return updated
 
 
-def test_extract_cargo_schedule_excel():
-    doc = extract_excel(SAMPLE_DIR / "Cargo_Schedule.xlsx")
-    assert doc.file_type == "excel"
-    assert len(doc.tables) == 1
-    by_country = {r.values["Country"]: r.values for r in doc.tables[0].rows}
-    assert len(by_country) == 8
-    assert by_country["DE"]["Cargo Ready Date"] == "2026-08-05"
-    assert by_country["IE"]["Cargo Ready Date"] is None
+def render_export_tab(fields: list[MappedField], template_file: object) -> None:
+    approved = [f for f in fields if f.approved]
+    corrected = [f for f in fields if f.manually_corrected]
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Approved Cells to Write", len(approved))
+    c2.metric("Manual Corrections", len(corrected))
+    c3.metric("Skipped / Unapproved", len(fields) - len(approved))
 
+    if st.button("Generate Completed Cost Sheet & Audit Trail", type="primary"):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            tpl = tmp_path / template_file.name
+            tpl.write_bytes(template_file.getvalue())
+            out_name = f"Completed_{template_file.name}"
+            out_path = tmp_path / out_name
+            populate_cost_sheet(tpl, out_path, fields)
+            st.session_state["completed_excel_bytes"] = out_path.read_bytes()
+            st.session_state["completed_excel_name"] = out_name
+            st.session_state["audit_csv_bytes"] = _build_audit_csv(fields)
+        st.success(f"Ready: **{out_name}** + full **Audit Trail CSV** (formulas and untouched rows preserved).")
 
-def test_extract_py_cost_sheet_multi_table():
-    doc = extract_excel(SAMPLE_DIR / "PY_Cost_Sheet.xlsx")
-    assert doc.file_type == "excel"
-    assert len(doc.tables) == 2
-    t2_by_country = {r.values["Country"]: r.values for r in doc.tables[1].rows}
-    assert t2_by_country["DE"]["Quantity"] == 12000
-    assert t2_by_country["AU"]["Quantity"] is None
+    if "completed_excel_bytes" in st.session_state:
+        col_a, col_b = st.columns(2)
+        col_a.download_button(
+            f"Download {st.session_state['completed_excel_name']}",
+            data=st.session_state["completed_excel_bytes"],
+            file_name=st.session_state["completed_excel_name"],
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            type="primary", use_container_width=True,
+        )
+        col_b.download_button(
+            "Download Audit Trail (CSV)",
+            data=st.session_state["audit_csv_bytes"],
+            file_name="BarterIQ_Audit_Trail.csv",
+            mime="text/csv", use_container_width=True,
+        )
+
+    st.subheader("Preview of Approved Output Cells")
+    st.dataframe(
+        [{"Country": f.country or "Article", "Field": f.field_name, "Cell": f.target_cell,
+          "Final Value": str(f.approved_value), "Corrected": "Yes" if f.manually_corrected else "No",
+          "Source": f.source_file or ""} for f in approved],
+        use_container_width=True, hide_index=True,
+    )
