@@ -1,9 +1,9 @@
-# BarterIQ (MVP)
+# proQ (MVP)
 
 Local-first, human-in-the-loop procurement document automation tool built with Python and Streamlit.
 
 ## Quick Start
-    cd ~/BarterIQ
+    cd ~/proQ
     source .venv/bin/activate
     python -m streamlit run app.py
 

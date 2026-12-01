@@ -62,12 +62,12 @@ def inject_custom_css() -> None:
 
 
 def render_hero_banner(status_label: str) -> None:
-    """Render the branded BarterIQ executive header banner."""
+    """Render the branded proQ executive header banner."""
     st.markdown(
         f"""
         <div class="biq-hero">
             <div class="biq-hero-top">
-                <h1>BarterIQ</h1>
+                <h1>proQ</h1>
                 <span class="biq-badge">{status_label}</span>
             </div>
             <p>

@@ -123,7 +123,7 @@ def render_export_tab(fields: list[MappedField], template_file: object) -> None:
         col_b.download_button(
             "Download Audit Trail (CSV)",
             data=st.session_state["audit_csv_bytes"],
-            file_name="BarterIQ_Audit_Trail.csv",
+            file_name="proQ_Audit_Trail.csv",
             mime="text/csv", use_container_width=True,
         )
 

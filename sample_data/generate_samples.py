@@ -44,7 +44,7 @@ def create_commercial_summary_pdf() -> None:
     pdf = FPDF()
     pdf.add_page()
     pdf.set_font("Helvetica", "B", 14)
-    pdf.cell(0, 10, "BarterIQ Synthetic Commercial Summary (Dummy Data)", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 10, "proQ Synthetic Commercial Summary (Dummy Data)", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", size=10)
     pdf.cell(0, 8, "Item Description: Synthetic Winter Fleece Throw", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
@@ -84,7 +84,7 @@ def create_cargo_schedule_excel() -> None:
 
 def create_product_spec_docx() -> None:
     doc = Document()
-    doc.add_heading("BarterIQ Synthetic Product Specification (Dummy Data)", level=1)
+    doc.add_heading("proQ Synthetic Product Specification (Dummy Data)", level=1)
     doc.add_paragraph("Article: Synthetic Winter Fleece Throw")
     table = doc.add_table(rows=1, cols=2)
     table.rows[0].cells[0].text, table.rows[0].cells[1].text = "Field", "Value"

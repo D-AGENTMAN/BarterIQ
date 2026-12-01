@@ -12,11 +12,11 @@ from src.validation.cross_checks import apply_cross_document_checks
 from src.validation.file_validator import DOCUMENT_SLOTS, validate_file
 from src.validation.rules import validate_mapping
 
-st.set_page_config(page_title="BarterIQ — Procurement Automation", page_icon="📊", layout="wide")
+st.set_page_config(page_title="proQ — Procurement Automation", page_icon="📊", layout="wide")
 inject_custom_css()
 
 with st.sidebar:
-    st.title("BarterIQ")
+    st.title("proQ")
     st.caption("Local-first procurement document automation")
     use_demo = st.toggle(
         "Load Built-In 8-Country Demo",

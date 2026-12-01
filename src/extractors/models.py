@@ -28,7 +28,7 @@ class ExtractedTextBlock(BaseModel):
 
 
 class ExtractedDocument(BaseModel):
-    """Standardized output returned by every BarterIQ document extractor."""
+    """Standardized output returned by every proQ document extractor."""
 
     source_file: str
     file_type: Literal["excel", "pdf", "word"]
