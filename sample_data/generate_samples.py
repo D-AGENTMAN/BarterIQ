@@ -95,41 +95,8 @@ def create_product_spec_docx() -> None:
 
 
 def create_cy_cost_sheet_template() -> None:
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "CY_Cost_Sheet"
-    fill = PatternFill(start_color="1F4E78", end_color="1F4E78", fill_type="solid")
-    hfont, bfont = Font(color="FFFFFF", bold=True), Font(bold=True)
-    ws["A1"], ws["D1"] = "Item Description", "Theme"
-    ws["A1"].font, ws["D1"].font = bfont, bfont
-    ws["A3"] = "Table 1: Costs & Pricing by Country"
-    ws["A3"].font = bfont
-    for i, t in enumerate(["Country", "Prev. Unit Cost", "CY Indicative Price", "% +/- Cost vs PY"], 1):
-        c = ws.cell(row=4, column=i, value=t)
-        c.fill, c.font = fill, hfont
-    for idx, ctry in enumerate(COUNTRIES):
-        r = 5 + idx
-        ws.cell(row=r, column=1, value=ctry)
-        ws.cell(row=r, column=4, value=f'=IF(AND(B{r}<>"",C{r}<>""),(C{r}-B{r})/B{r},"")')
-    ws["A16"] = "Table 2: Retail, Quantities, Dates & Packaging by Country"
-    ws["A16"].font = bfont
-    t2 = ["Country", "Prev. Retail Price", "New Retail Price", "Prev. Year Quantity", "New Quantity", "% +/- Qty vs PY", "OSD", "CRD", "Packaging Type"]
-    for i, t in enumerate(t2, 1):
-        c = ws.cell(row=17, column=i, value=t)
-        c.fill, c.font = fill, hfont
-    for idx, ctry in enumerate(COUNTRIES):
-        r = 18 + idx
-        ws.cell(row=r, column=1, value=ctry)
-        ws.cell(row=r, column=6, value=f'=IF(AND(D{r}<>"",E{r}<>""),(E{r}-D{r})/D{r},"")')
-    ws.cell(row=28, column=1, value="TOTAL").font = bfont
-    ws.cell(row=28, column=4, value="=SUM(D18:D27)").font = bfont
-    ws.cell(row=28, column=5, value="=SUM(E18:E27)").font = bfont
-    ws.cell(row=28, column=6, value='=IF(AND(D28>0,E28>0),(E28-D28)/D28,"")').font = bfont
-    ws["A30"], ws["A31"], ws["D31"] = "Article Metadata", "Brand", "Common Packaging"
-    ws["A30"].font, ws["A31"].font, ws["D31"].font = bfont, bfont, bfont
-    for col in ["A", "B", "C", "D", "E", "F", "G", "H", "I"]:
-        ws.column_dimensions[col].width = 20
-    wb.save(OUTPUT_DIR / "CY_Cost_Sheet_Template.xlsx")
+    from sample_data.template_builder import build_cy_template
+    build_cy_template(OUTPUT_DIR / "CY_Cost_Sheet_Template.xlsx")
 
 
 if __name__ == "__main__":
